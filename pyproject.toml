@@ -22,7 +22,7 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "cryptography==51.0.1"]
 
 [project.scripts]
 qoin-maker = "qoin_maker.cli:main"
