@@ -3,8 +3,10 @@
 Project domain: https://finux.tech (branding; deployment not configured).
 
 Native Wownero/Monero-derived PoW chain, not an ERC-20. Independent genesis.
-300-second target, 13.375 QOIN initial subsidy, 100M upper bound, 68 calendar
-months + one day halving intent. Prior issuance conflict remains unresolved.
+300-second target.
+
+## Monetary policy
+Hard cap: floor(3 * (2^64 - 1) / 2) atomic units = 27,670,116.110564327422 QOIN (12 decimals). This scales Monero's original emission reference, not its uncapped circulating supply. No premine proposed. Initial subsidy 13.375 QOIN; smooth remaining-supply decay with a 2.25 QOIN bounded tail (1.5 times Monero's per-minute tail, adjusted to 300-second blocks). Subsidy = min(remaining, max(tail, floor(initial * remaining / cap))). Once cap is reached, fees alone fund mining. This replaces calendar halvings and the 100M cap. Gross lifetime issuance must use checked wide arithmetic (at least 128 bits), including persistence and serialization, since cap exceeds uint64 atomic units. Integrate and audit upstream block-weight penalties and fee-only security before launch. Reference: https://github.com/monero-project/monero/blob/master/src/cryptonote_config.h
 
 ## Service nodes (proposed, not active consensus)
 Ordinary full nodes and miners need no stake. Optional service nodes lock
