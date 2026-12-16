@@ -1,5 +1,7 @@
 # Finux Qoin (QOIN) — experimental architecture
 
+**Design priority:** Privacy and post-quantum resistance come first; audio receipts, mining incentives and service nodes are secondary. Private spending and receiver discovery must pass independent cryptographic review before public launch. Ice Lynx must never request wallet secrets or expose confidential transaction data. No claim of quantum-proof money until the entire spend protocol is validated.
+
 Project domain: https://finux.tech (branding; deployment not configured).
 
 Native Wownero/Monero-derived PoW chain, not an ERC-20. Independent genesis.
