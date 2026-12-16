@@ -6,9 +6,7 @@ A signature does not prove that a node actually stores or serves data.
 from dataclasses import dataclass
 import struct
 
-ATOMIC = 10**12
-INITIAL_SUBSIDY = 13_375_000_000_000
-MAX_SUPPLY = 100_000_000 * ATOMIC
+from .emission import ATOMIC, INITIAL_SUBSIDY, MAX_SUPPLY, block_subsidy
 BOND = 1_000 * ATOMIC
 BOND_MATURITY = 720
 EXIT_DELAY = 2016
@@ -25,7 +23,7 @@ def allocate(subsidy: int, issued: int, eligible_node: bool) -> Allocation:
         raise TypeError("amounts must be integer atomic units")
     if not 0 <= issued <= MAX_SUPPLY or subsidy < 0:
         raise ValueError("invalid supply")
-    total = min(subsidy, MAX_SUPPLY - issued)
+    total = min(subsidy, block_subsidy(issued))
     node = total * NODE_BPS // 10_000 if eligible_node else 0
     return Allocation(total - node, node)
 
