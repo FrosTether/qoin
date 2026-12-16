@@ -1,8 +1,8 @@
 # Finux Qoin — unified chain migration design
 
 Goal: one native ledger and one QOIN denomination, with optional public
-transfers and confidential transfers. Graysons Wallet/Frostoise are the client
-and miner starting point. Legacy QNR is currently a public account-based
+transfers and confidential transfers. Graysons Wallet and Qoiner are the client
+and miner starting point. Qoin Explorer is the read-only chain viewer. Legacy QNR is currently a public account-based
 Frostchain, not a Monero fork. Do not claim the two networks are already merged.
 
 ## Transaction model
@@ -28,21 +28,19 @@ Optional payment disclosure: allow a payer to prove a specific private payment
 to a recipient or auditor without publishing a wallet-wide view key. This is
 distinct from a public on-chain transfer.
 
-## Legacy migration
-Inventory and verify the existing canonical Frostchain QNR history, genesis,
-gross lifetime minted amount and outstanding balances. Decide migration height
-and unit conversion only after an auditable snapshot, testnet rehearsal and
-community notice. Do not reuse legacy one-time LMS signing keys across chains.
-Support proof of ownership with replay domain separation; no import of wallet
-seeds into websites. Prevent duplicate claims and reconcile every claimed or
-reserved atomic unit against the single QOIN cap. No silently reset balances,
-no airdrop double counting, no extra founder allocation.
+## Clean genesis (supersedes migration)
+The project owner reports being the only legacy miner and authorizes a fresh
+chain. No legacy QNR balances, names, signing keys or blocks carry over. Archive
+legacy sources/history for reproducibility; never remotely wipe user devices.
+New network ID, genesis transaction and block hash, address prefixes, peer ports,
+wallet derivation domain and data directory must be distinct from legacy QNR.
+Zero premine and zero reserved founder allocation. Starting issuance is zero.
+Do not set a public launch timestamp or publish a release until the new native
+consensus is actually implemented and audited.
 
-QOIN reference cap: 27,670,116.110564327422 (12 decimals), with 300-second
-target and bounded smooth emission. Account for migrated issuance, not just
-current circulating balances. Migration rate, treatment of burned funds and
-activation heights remain undecided. A cap exceeding uint64 needs wider
-integer accounting throughout the native core.
+QOIN cap: 27,670,116.110564327422 (12 decimals); 300-second target and bounded
+smooth emission. The cap exceeds uint64 atomic units, so checked wide integer
+accounting is required throughout the native core. No migration accounting.
 
 ## Mining
 Keep explicit opt-in CPU proof of work. Remove sensor/audio gating only as a
@@ -53,7 +51,7 @@ QNode subsidy splits require audited registry and activation rules.
 ## Release gates
 Separate development/testnet from existing production IDs and balances.
 Reject mixed-network spends; label public vs private sends explicitly.
-Require migration vectors, supply conservation and reorg/double-spend tests,
+Require genesis vectors, supply conservation and reorg/double-spend tests,
 an independent privacy/cryptography review and reproducible signed APK.
-No private pool, migration, native consensus fork or live activation is
+No private pool, new native consensus fork or live activation is
 implemented by this design document.
