@@ -1,0 +1,61 @@
+# QOIN GOD MODE — experimental architecture
+
+Native Wownero/Monero-derived PoW chain, not an ERC-20. Independent genesis.
+300-second target, 13.375 QOIN initial subsidy, 100M upper bound, 68 calendar
+months + one day halving intent. Prior issuance conflict remains unresolved.
+
+## Service nodes (proposed, not active consensus)
+Ordinary full nodes and miners need no stake. Optional service nodes lock
+1,000 QOIN, mature after 720 blocks and unlock after a 2,016-block exit delay.
+These values are experimental. An eligible service node receives 20% of the
+existing subsidy; miner receives 80% plus transaction fees. No eligible node:
+miner receives 100%. No extra issuance, passive interest or guaranteed yield.
+Launch PoW-only; activate payments only after registry and proof-of-service
+rules are implemented, tested and independently reviewed.
+
+Registry must enforce actual unspent bonded outputs, uniqueness, maturity,
+exit rules, reorg rollback and key ownership. Select from a consensus-derived
+eligible registry using a reviewed manipulation-resistant schedule.
+Do not use tip hashes as unbiasable randomness. Public bond registration and
+operator keys can leak identities; keep operator and private spending keys
+separate. Do not publish ordinary wallet addresses with node metadata.
+Service nodes relay blocks and distribute public audio receipts. Signed
+challenges authenticate node statements but do not prove availability;
+design objective service checks before payouts. No node voting override of
+PoW and no discretionary slashing or trusted checkpoint administrator.
+
+## Post-quantum design
+Use ML-DSA-65 (NIST FIPS 204) plus Ed25519 for public operator attestations;
+both signatures mandatory and missing backend fails closed. The prototype
+uses cryptography 51.0.1, not a custom signature algorithm. Bind messages to
+chain ID, height, block ID, audio receipt hash and fresh challenge. Registry
+must bind both keys to one node, prevent replays and verify current chain state.
+ML-KEM-768 (FIPS 203) with a reviewed hybrid authenticated transport is a
+future networking requirement; no transport implementation yet.
+Consider SHA3-512 for new public commitments with versioned formats; current
+audio receipts retain SHA-256 compatibility.
+
+Monero-family confidential transactions, key images, commitments, spending
+authorization and stealth address mechanisms need separate quantum threat
+analysis. A public ML-DSA signature appended to a ring spend can reveal the
+real signer and is NOT a valid privacy-preserving migration. Require reviewed
+post-quantum anonymous spend authorization, binding/hiding commitments,
+range/balance proofs, unlinkable receiver discovery and double-spend tags
+before claiming post-quantum private money. No production funds until an
+independent audit and adversarial testnet validate these requirements.
+Keep audio independent of all spend secrets and consensus validation.
+
+## Test commands
+```sh
+python -m pip install -e ".[dev]"
+python -m pytest -q
+```
+Tests cover allocation, cap, malformed signatures, hybrid verification and
+tampering. This branch implements only standalone reference primitives,
+not actual stake locking, payouts, node registry, native wallet, daemon,
+or quantum-resistant confidential transactions.
+
+References: https://csrc.nist.gov/pubs/fips/204/final
+https://csrc.nist.gov/pubs/fips/203/final
+https://www.getmonero.org/resources/research-lab/
+https://docs.dash.org/en/stable/docs/user/masternodes/understanding.html
