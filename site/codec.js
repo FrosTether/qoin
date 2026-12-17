@@ -24,18 +24,20 @@ function shake(raw){
   for(let i=0;i<17;i++)view.setBigUint64(8*i,a[i],true);
   return input;
 }
-function recipe(id,height){
+const carriers=[174,285,396,417,528,639,741,852,963];
+function recipe(id,height,hz=0){
+  if(hz!==0&&!carriers.includes(hz))throw Error("Unknown Solfeggio frequency");
   if(!/^[a-f0-9]{64}$/i.test(id)||!/^\d{1,20}$/.test(height)||BigInt(height)>=2n**64n)
     throw Error("Use 64 hexadecimal digits and an unsigned 64-bit height.");
-  const raw=new Uint8Array(48),v=new DataView(raw.buffer);
-  raw.set(ascii('QLC2')); v.setBigUint64(4,BigInt(height),true);
+  const raw=new Uint8Array(hz?49:48),v=new DataView(raw.buffer);
+  raw.set(ascii(hz?'QLC3':'QLC2')); if(hz)raw[44]=carriers.indexOf(hz); v.setBigUint64(4,BigInt(height),true);
   raw.set(id.match(/../g).map(s=>parseInt(s,16)),12);
   let crc=-1;
-  for(const byte of raw.slice(0,44)){
+  for(const byte of raw.slice(0,-4)){
     crc^=byte;
     for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
   }
-  v.setUint32(44,~crc,true);
+  v.setUint32(raw.length-4,~crc,true);
   return raw;
 }
 function tones(raw){
@@ -52,6 +54,30 @@ function render(raw,seconds=300){
   buf.set(ascii('RIFF'));buf.set(ascii('WAVEfmt '),8);buf.set(ascii('data'),36);
   for(const [off,val] of [[4,buf.length-8],[16,16],[24,48000],[28,192000],[40,buf.length-44]])v.setUint32(off,val,true);
   for(const [off,val] of [[20,1],[22,2],[32,4],[34,16]])v.setUint16(off,val,true);
+  if(raw.length===49){
+    const carrier=carriers[raw[44]];
+    if(!carrier)throw Error("Invalid carrier");
+    const lut=new Int16Array(262144);
+    for(let j=0;j<lut.length;j++){
+      const i=j>>>8,k=j&255;
+      lut[j]=(sine[i]*(256-k)+sine[(i+1)&1023]*k)>>8;
+    }
+    const left=new Int16Array(48000);
+    for(let i=0;i<48000;i++)left[i]=lut[Math.floor(i*carrier*262144/48000)%262144];
+    for(let s=0;s<seconds;s++){
+      const step=(carrier*100+[400,1111,783][Math.floor(s/100)])*262144;
+      const start=(s%100)*48000;
+      for(let i=0;i<48000;i++){
+        let l=left[i],r=lut[Math.floor((start+i)*step/4800000)%262144];
+        if(s===0||s===seconds-1){
+          const gain=s===0?i:47999-i;
+          l=Math.floor(l*gain/48000);r=Math.floor(r*gain/48000);
+        }
+        const pos=44+4*(s*48000+i);
+        v.setInt16(pos,l,true);v.setInt16(pos+2,r,true);
+      }
+    }
+  }else{
   const notes=tones(raw);
   for(let s=0;s<seconds;s+=30){
     const at=44+192000*s,left=notes[s/15],right=notes[s/15+1];
@@ -61,7 +87,8 @@ function render(raw,seconds=300){
     }
     for(let t=1;t<30&&s+t<seconds;t++)buf.copyWithin(at+192000*t,at,at+192000);
   }
-  for(let i=0;i<1152;i++){
+  }
+  for(let i=0;i<raw.length*24;i++){
     const bit=raw[Math.floor(i/24)]>>(Math.floor(i/3)%8)&1;
     buf[44+4*i]=(buf[44+4*i]&254)|bit;
   }

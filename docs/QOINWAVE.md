@@ -63,3 +63,31 @@ checks framing only. It does not verify control, certify the profile, prove
 ownership of a block, or bind a payment address. Verify the fingerprint
 independently. Publishing the recipe reveals the ID, height and exact audio.
 Never substitute a keyring, spend key or recovery material for this descriptor.
+
+## Qoin.me listening edition
+
+Create a new, unfunded local preview with
+`bin/qoin-genesis username --carrier 963`. Its random public ID, height zero
+and chosen carrier reproduce the same audio in the studio or the installed
+CLI. Use Open profile on the site, or Import public profile then Save local
+profile in My.Qoin. The profile is public metadata, not a seed or address.
+There is no name reservation, founder balance, activation or spend key.
+The Android-only approval demo needs a strong biometric and a device key
+for each zero-value test. Loss or change of enrollment may invalidate that
+test key. A profile import cannot restore a key or bypass authentication.
+
+QLC3 stores ASCII QLC3, the same height and ID fields, one zero-based
+carrier index in the existing nine-tone order, then CRC32 over those 45
+bytes. Total 49 bytes. Triplicate framing uses 1176 left samples. Preserve
+the QLC2 renderer unchanged. Both formats produce 300 seconds of stereo
+signed little-endian PCM at 48000 Hz. Never accept audio as authorization.
+
+Left is the chosen carrier. Right adds 400, 1111 and 783 hundredths of a
+hertz in three successive 100-second sections. Each section contains
+whole cycles and restarts at phase zero. For frame n within a section
+and frequency F in hundredths of a hertz, use floor(n F 262144 / 4800000)
+mod 262144. The upper ten bits select the sine sample and the low eight
+linearly interpolate toward the next sample, rounding down. Apply a linear
+gain of i / 48000 in the first second and (47999 - i) / 48000 in the last,
+round down, then embed the recipe. Beat names describe the frequency
+differences only. The output has no demonstrated medical use.

@@ -1,7 +1,8 @@
 "use strict";
 const $=id=>document.getElementById(id),audio=new Audio();
 const hex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
-const current=()=>recipe($('bid').value,$('height').value);
+const hz=()=>Number($('carrier').value);
+const current=()=>recipe($('bid').value,$('height').value,hz());
 const info=text=>$('message').textContent=text;
 function profileName(value){
   const name=value.trim().toLowerCase().replace(/\.qoin\.me$/,'');
@@ -19,7 +20,16 @@ function fromWallet(){
   const fragment=location.hash.slice(1);
   if(!fragment.startsWith('name='))return;
   try{
-    const label=profileName(new URLSearchParams(fragment).get('name'));
+    const params=new URLSearchParams(fragment);
+    const label=profileName(params.get('name'));
+    const carrier=Number(params.get('hz'));
+    if(carriers.includes(carrier))$('carrier').value=String(carrier);
+    if(/^[0-9a-f]{64}$/.test(params.get('profile')||'')){
+      $('bid').value=params.get('profile');$('height').value='0';
+    }else{
+      $('bid').value=hex(crypto.getRandomValues(new Uint8Array(32)));$('height').value='0';
+    }
+    reset();
     $('handle').value=label;
     history.replaceState(null,'','#studio');
     $('studio').scrollIntoView();
@@ -42,6 +52,11 @@ function reset(){
   $('save').replaceChildren();info('');
   $('progress').style.width='0%';$('time').textContent='0:00 / 0:10';
   try{
+    $('phases').hidden=hz()===0;
+    if(hz()){
+      $('notes').textContent='Delta preview · '+hz()+' Hz left / '+(hz()+4)+' Hz right';
+      return;
+    }
     const [l,r]=tones(current());
     $('notes').textContent='Opening tones  ·  '+l+' Hz left  /  '+r+' Hz right';
   }catch(e){$('notes').textContent=e.message}
@@ -74,18 +89,19 @@ $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   e.target.value='';
   try{
-    if(f.size!==48)throw Error("Choose a 48-byte QLC2 recipe.");
+    if(![48,49].includes(f.size))throw Error("Choose a QLC2 or QLC3 recipe.");
     const buf=await f.arrayBuffer(),raw=new Uint8Array(buf);
     const id=hex(raw.slice(12,44)),height=new DataView(buf).getBigUint64(4,true).toString();
-    if(hex(recipe(id,height))!==hex(raw))throw Error("Damaged or unsupported recipe.");
-    $('bid').value=id;$('height').value=height;reset();info("Recipe loaded. Weave to restore your track.");
+    const frequency=raw.length===49?carriers[raw[44]]:0;
+    if(frequency===undefined||hex(recipe(id,height,frequency))!==hex(raw))throw Error("Damaged or unsupported recipe.");
+    $('carrier').value=String(frequency);$('bid').value=id;$('height').value=height;reset();info("Recipe loaded. Weave to restore your track.");
   }catch(err){info(err.message)}
 };
 $('weave').onclick=()=>{
   reset();
   try{
     const raw=current(),name=profileName($('handle').value)||'QoinWave-'+$('height').value+'-'+hex(raw.slice(12,18));
-    link(url(raw,'application/octet-stream'),name+'.qlc','Save QLC2 · 48 B');
+    link(url(raw,'application/octet-stream'),name+'.qlc',hz()?'Save QLC3 · 49 B':'Save QLC2 · 48 B');
     const wav=render(raw);
     link(url(wav,'audio/wav'),name+'.wav','Save '+name+'.wav · 57.6 MB');
     if(navigator.canShare && typeof File!=='undefined'){
@@ -103,6 +119,47 @@ $('weave').onclick=()=>{
 };
 $('handle').oninput=()=>{reset();updateName()};
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#name=')){reset();fromWallet()}});
+$('carrier').onchange=reset;
+const storageName='qoin-studio-public-profile-v1';
+function applyProfile(p){
+  if(!p||p.format!=='my.qoin-local-genesis-v1'||p.network!=='offline-preview'||
+     typeof p.handle!=='string'||!p.handle||profileName(p.handle)!==p.handle||
+     !carriers.includes(p.carrier_hz)||typeof p.profile_id!=='string'||
+     !/^[0-9a-f]{64}$/.test(p.profile_id)||p.height!==0||p.spending_enabled!==false)
+    throw Error('Choose a public Qoin.me preview profile.');
+  $('bid').value=p.profile_id;$('height').value='0';$('handle').value=p.handle;
+  $('carrier').value=String(p.carrier_hz);
+  updateName();reset();
+  $('account').textContent=p.handle+' · '+p.carrier_hz+' Hz · Offline genesis preview · 0 QOIN · Spending disabled';
+}
+$('saveprofile').onclick=()=>{
+  try{
+    const handle=profileName($('handle').value);
+    if(!handle||!hz())throw Error('Choose a name and Solfeggio carrier.');
+    const last=JSON.parse(localStorage.getItem(storageName)||'null');
+    if(last&&last.handle!==handle&&!confirm('Replace the public profile saved in this browser?'))return;
+    const id=$('height').value==='0'?$('bid').value.toLowerCase():
+      (last?.handle===handle?last.profile_id:hex(crypto.getRandomValues(new Uint8Array(32))));
+    const p={format:'my.qoin-local-genesis-v1',handle,carrier_hz:hz(),profile_id:id,
+      network:'offline-preview',height:0,balance_atoms:'0',spending_enabled:false};
+    applyProfile(p);
+    localStorage.setItem(storageName,JSON.stringify(p));
+    info("Saved in this browser. No keys were created.");
+  }catch(e){info(e.message)}
+};
+$('openprofile').onclick=()=>$('profilefile').click();
+$('profilefile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    if(f.size>2048)throw Error();
+    applyProfile(JSON.parse(await f.text()));
+    info('Profile loaded. Save locally to reuse it.');
+  }catch(e){info('Choose a public Qoin.me preview profile JSON file.')}
+};
+try{
+  const p=localStorage.getItem(storageName);
+  if(p&&!location.hash.startsWith('#name='))applyProfile(JSON.parse(p));
+}catch(e){/* Storage may be unavailable in a private tab. */}
 reset();fromWallet();
 
 function publicTrack(value){
@@ -146,7 +203,7 @@ $('prepare').onclick=async()=>{
     const fingerprint=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',der)));
     if(f!==$('pubfile').files[0]||profileName($('handle').value)!==label||hex(raw)!==hex(current()))return;
     const key=btoa(String.fromCharCode(...der));
-    $('broadcast').value=['My.Qoin public identity v1 (unverified)',label,'ML-DSA-65 SPKI SHA-256 '+fingerprint,'QLC2 '+hex(raw),'Public key (SPKI Base64) '+key].join('\n');
+    $('broadcast').value=['My.Qoin public identity v1 (unverified)',label,'ML-DSA-65 SPKI SHA-256 '+fingerprint,(hz()?'QLC3 ':'QLC2 ')+hex(raw),'Public key (SPKI Base64) '+key].join('\n');
     $('announcement').hidden=false;
     $('keymsg').textContent='Review the public fields. Copy and paste into your SoundCloud track description to publish.';
   }catch(e){$('keymsg').textContent=e.message}

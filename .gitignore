@@ -13,3 +13,4 @@ out/
 .DS_Store
 /QoinWaves/
 /site/worker.mjs
+/.qoin-preview/

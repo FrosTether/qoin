@@ -161,3 +161,63 @@ def verify_v3(source, trusted_block, trusted_height):
         if not hmac.compare_digest(source.read(len(chunk)), chunk):
             return False
     return not source.read(1)
+
+
+# Personal listening edition. No effects on wallet keys, PoW or consensus.
+BEATS_CHZ = (400, 1111, 783)
+
+
+def listening_recipe(block, height, carrier):
+    if type(carrier) is not int or carrier not in TONES:
+        raise ValueError("unknown carrier")
+    body = b"QLC3" + encode_qlc(block, height)[4:44] + bytes([TONES.index(carrier)])
+    return body + struct.pack("<I", zlib.crc32(body))
+
+
+def listening_fields(raw):
+    if type(raw) is not bytes or len(raw) != 49 or raw[44] >= len(TONES):
+        raise ValueError("invalid listening recipe")
+    fields = raw[12:44], int.from_bytes(raw[4:12], "little"), TONES[raw[44]]
+    if not hmac.compare_digest(raw, listening_recipe(*fields)):
+        raise ValueError("damaged listening recipe")
+    return fields
+
+
+def listening_pcm(raw):
+    _, _, carrier = listening_fields(raw)
+    period = V3_RATE * 100
+    # Linear interpolation of the shared 1024-entry table at 1/256-index steps.
+    lut = [(SINE[i]*(256-k) + SINE[(i+1) % 1024]*k)//256
+           for i in range(1024) for k in range(256)]
+    left = [lut[(i*carrier*262144//V3_RATE) % 262144] for i in range(V3_RATE)]
+    pack = struct.Struct("<hh").pack_into
+    for second in range(300):
+        buf = bytearray(4 * V3_RATE)
+        step = (carrier * 100 + BEATS_CHZ[second//100]) * 262144
+        start = (second % 100) * V3_RATE
+        for i, l in enumerate(left):
+            r = lut[((start+i)*step//period) % 262144]
+            if second == 0 or second == 299:
+                gain = i if second == 0 else V3_RATE-1-i
+                l, r = l*gain//V3_RATE, r*gain//V3_RATE
+            if second == 0 and i < 1176:
+                l = (l & ~1) | ((raw[i//24] >> (i//3 % 8)) & 1)
+            pack(buf, 4*i, l, r)
+        yield bytes(buf)
+
+
+def render_listening(out, raw):
+    listening_fields(raw)
+    out.write(HEADER)
+    digest = hashlib.sha3_512()
+    for data in listening_pcm(raw):
+        digest.update(data)
+        out.write(data)
+    return digest.hexdigest()
+
+
+def verify_listening(source, raw):
+    listening_fields(raw)
+    return (source.read(44) == HEADER
+            and all(hmac.compare_digest(source.read(len(b)), b) for b in listening_pcm(raw))
+            and not source.read(1))
