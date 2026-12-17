@@ -3,7 +3,7 @@ from qoin_maker import emission as e
 from qoin_maker import service_nodes as s
 
 def test_cap_and_curve():
-    assert e.MAX_SUPPLY == 27_670_116_110_564_327_422
+    assert e.MAX_SUPPLY == 33_000_000_082_419_910_000
     assert e.block_subsidy(0) == e.INITIAL_SUBSIDY
     assert e.block_subsidy(e.MAX_SUPPLY // 2) == 6_687_500_000_000
     assert e.block_subsidy(e.MAX_SUPPLY * 9 // 10) == e.TAIL_SUBSIDY
