@@ -11,3 +11,5 @@ out-token/
 out/
 .env
 .DS_Store
+/QoinWaves/
+/site/worker.mjs

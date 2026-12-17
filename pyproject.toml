@@ -26,6 +26,7 @@ dev = ["pytest>=8.0", "cryptography==51.0.1"]
 
 [project.scripts]
 qoin-maker = "qoin_maker.cli:main"
+qoinwave = "qoin_maker.qoinwave_receipt:main"
 
 [project.urls]
 Homepage = "https://github.com/FrosTether/qoin"

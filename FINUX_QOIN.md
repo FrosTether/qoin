@@ -2,7 +2,7 @@
 
 **Design priority:** Privacy and post-quantum resistance come first; audio receipts, mining incentives and service nodes are secondary. Private spending and receiver discovery must pass independent cryptographic review before public launch. Ice Lynx must never request wallet secrets or expose confidential transaction data. No claim of quantum-proof money until the entire spend protocol is validated.
 
-Project domain: https://finux.tech (branding; deployment not configured).
+Project site https://qoin.finux.tech/ · [QoinWave Studio](docs/QOINWAVE.md)
 
 Native Wownero/Monero-derived PoW chain, not an ERC-20. Independent genesis.
 300-second target.
@@ -30,7 +30,11 @@ challenges authenticate node statements but do not prove availability;
 design objective service checks before payouts. No node voting override of
 PoW and no discretionary slashing or trusted checkpoint administrator.
 
-## Post-quantum design
+## Security maturity
+
+Implemented in the lab — public audio regeneration and reversible nullifier indexing on synthetic frames. Hybrid node verification requires both supported backends.
+
+Proposed — authenticated peer transport, private receiver discovery, spend authorization and confidential value proofs. None are audited or active. See [suites](docs/CRYPTO_SUITES.md) and [gates](docs/THREAT_MODEL.md).
 Use ML-DSA-65 (NIST FIPS 204) plus Ed25519 for public operator attestations;
 both signatures mandatory and missing backend fails closed. The prototype
 uses cryptography 51.0.1, not a custom signature algorithm. Bind messages to

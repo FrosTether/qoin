@@ -2,7 +2,7 @@
 
 QoinWeaver is the sole official miner name, including its future GUI and CLI.
 Qoiner and QoinWaver are retired product names. WOWRig is upstream source
-attribution only. The separate offline SHA-256 laboratory is not a miner. This integration is experimental, not a released native
+attribution only. The separate QoinWave studio only generates audio. This integration is experimental, not a released native
 QOIN miner. QoinWeaver #001 is the owner's Ubuntu development workstation.
 
 Upstream: https://github.com/duggavo/wowrig
@@ -41,5 +41,5 @@ network seeds, addresses, pool defaults or inherited mining job assumptions.
 Post-quantum confidential spending is a mandatory mainnet gate. Audio receipts
 are derived after accepted blocks and never replace proof of work.
 
-No successful compilation, benchmark or native node connection has been
-verified in this session.
+No native QOIN daemon connection has been
+established.
