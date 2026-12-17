@@ -4,3 +4,7 @@ const code=fs.readFileSync('site/studio.js','utf8');
 const track=Function(code.slice(code.indexOf('function publicTrack'),code.indexOf("$('listen').onclick"))+';return publicTrack')();
 assert.equal(track('https://soundcloud.com/a/b'),'https://soundcloud.com/a/b');
 for(const bad of ['javascript:alert(1)','https://soundcloud.com.example.org/a/b','https://soundcloud.com/a/b/s-private','https://soundcloud.com/a/b?secret_token=x','https://soundcloud.com/upload/foo']) assert.throws(()=>track(bad));
+const label=Function(code.slice(code.indexOf('function profileName'),code.indexOf('function updateName'))+';return profileName')();
+assert.equal(label('VoluntaryistJ.Qoin.Me'),'voluntaryistj.qoin.me');
+assert.equal(label('voluntaryistj'),'voluntaryistj.qoin.me');
+for(const s of ['../x','foo.key','-x','x-','a'.repeat(33),'.qoin.me','x.y'])assert.throws(()=>label(s));

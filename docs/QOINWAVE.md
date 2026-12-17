@@ -39,3 +39,18 @@ SoundCloud receives a file only through a deliberate user share or upload.
 The public track player loads on demand. The stream is transcoded and must
 never enter the verification path. A public upload can associate a profile
 with the embedded test ID. Preserve the original recipe privately.
+
+Use --name username.qoin.me to label both local outputs. The handle is a
+filename only. It is not a verified account, key derivation input or payment
+address. Never attach a keyring or a recovery secret to audio, a profile URL
+or an upload. Use Android Keystore for local profile encryption.
+
+The website currently uses deliberate file sharing, SoundCloud's own upload
+page and the public player. site/soundcloud-server.mjs is a mock-tested
+server adapter, excluded from the deployed bundle. Before enabling it,
+register an HTTPS callback, store the client secret only on the server,
+use one-time per-user session storage with atomic state consumption,
+authenticate requests, protect against CSRF, limit rate and size, verify the
+canonical WAV, and prompt separately for each upload. Default to private.
+Private tracks cannot be used with the public URL player. Publishing is a
+separate decision on SoundCloud. No tokens may enter the wallet or logs.

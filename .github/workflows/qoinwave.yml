@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '22'
       - run: python -m pip install 'pytest>=8,<10'
-      - run: node site/build.mjs && node --check site/studio.js && node tests/test_studio.cjs
+      - run: node site/build.mjs && node --check site/studio.js && node tests/test_studio.cjs && node tests/test_soundcloud.mjs
       - run: PYTHONPATH=src python -m pytest -qs tests/test_{qoinwave_vectors,serialization_vectors,crypto_agility,double_spend}.py
       - run: python -m pip install -r requirements-native-dev.txt
       - run: PYTHONPATH=src python -m pytest -q

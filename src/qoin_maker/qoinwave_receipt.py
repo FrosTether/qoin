@@ -1,9 +1,17 @@
 """QoinWave receipt studio. Offline synthetic audio only. No funds or mining."""
 import argparse
+import re
 from pathlib import Path
 import secrets
 import tempfile
 from . import resonance as wave
+
+
+def label(value):
+    name = value.lower().strip().removesuffix(".qoin.me")
+    if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?", name):
+        raise argparse.ArgumentTypeError("invalid public handle")
+    return name + ".qoin.me"
 
 
 def main():
@@ -13,7 +21,9 @@ def main():
     cli.add_argument("--block", help="64 hex characters, public test ID only")
     cli.add_argument("--height", type=int)
     cli.add_argument("--out", type=Path, default=Path.cwd() / "QoinWaves")
+    cli.add_argument("--name", type=label, help="public username or username.qoin.me")
     args = cli.parse_args()
+    stem = args.name or "wave"
     try:
         if args.action == "restore":
             if not args.path or args.block is not None or args.height is not None:
@@ -37,12 +47,12 @@ def main():
             return
         args.out.mkdir(mode=0o700, parents=True, exist_ok=True)
         dest = Path(tempfile.mkdtemp(prefix=f"{height}-{block.hex()[:8]}-", dir=args.out))
-        with (dest/"wave.wav").open("xb") as f:
+        with (dest/f"{stem}.wav").open("xb") as f:
             digest = wave.render_v3(f, raw)
-        with (dest/"wave.wav").open("rb") as f:
+        with (dest/f"{stem}.wav").open("rb") as f:
             if not wave.verify_v3(f, block, height):
                 raise ValueError("self check failed")
-        (dest/"wave.qlc").write_bytes(raw)
+        (dest/f"{stem}.qlc").write_bytes(raw)
         print(f"Verified offline audio. Zero QOIN.\n{dest}\nID {block.hex()} height {height}\nPCM SHA3-512 {digest}")
     except (ValueError, OSError) as e:
         cli.error(str(e))

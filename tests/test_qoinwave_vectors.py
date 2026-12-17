@@ -31,6 +31,11 @@ def test_full_pcm(block, height):
         count += len(chunk)
     assert count == 57600000
     assert [raw.hex(), r.HEADER.hex(), h.hexdigest()] == other
+    # Independently generated on Ubuntu x86-64 and ARM64, Actions run 49993486392.
+    assert h.hexdigest() == {
+        1: "28d3209319351a7d70c7a333aea2f64dd26d64fba774c1d3882eb223d12ecf94ced35ef2ef2c88be8373e4cc7a3a6208c9a695403fa89883e871fa23eb22b8b2",
+        2**64-1: "e5ea7c84e77d8e75fc3747535fbc826f17f894b592153aae6e120f63b9b47468a5a1c55cf9dc8b85051422ef1e36691ffd28720050f209bf4d7055e714b34a13",
+    }[height]
     print(height, h.hexdigest())
 
 

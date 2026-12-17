@@ -3,6 +3,29 @@ const $=id=>document.getElementById(id),audio=new Audio();
 const hex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
 const current=()=>recipe($('bid').value,$('height').value);
 const info=text=>$('message').textContent=text;
+function profileName(value){
+  const name=value.trim().toLowerCase().replace(/\.qoin\.me$/,'');
+  if(!value.trim())return '';
+  if(!/^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/.test(name))throw Error('Use 1–32 letters, numbers or internal hyphens.');
+  return name+'.qoin.me';
+}
+function updateName(){
+  try{
+    const label=profileName($('handle').value);
+    $('filename').textContent=(label?label+'.wav · ':'')+'Public label only. No registration or proof of ownership.';
+  }catch(e){$('filename').textContent=e.message}
+}
+function fromWallet(){
+  const fragment=location.hash.slice(1);
+  if(!fragment.startsWith('name='))return;
+  try{
+    const label=profileName(new URLSearchParams(fragment).get('name'));
+    $('handle').value=label;
+    history.replaceState(null,'','#studio');
+    $('studio').scrollIntoView();
+  }catch(e){info(e.message)}
+  updateName();
+}
 const urls=[];
 let preview;
 function url(data,type){
@@ -60,12 +83,12 @@ $('file').onchange=async e=>{
 $('weave').onclick=()=>{
   reset();
   try{
-    const raw=current(),name='QoinWave-'+$('height').value+'-'+hex(raw.slice(12,18));
+    const raw=current(),name=profileName($('handle').value)||'QoinWave-'+$('height').value+'-'+hex(raw.slice(12,18));
     link(url(raw,'application/octet-stream'),name+'.qlc','Save QLC2 · 48 B');
     const wav=render(raw);
-    link(url(wav,'audio/wav'),name+'.wav','Save WAV · 57.6 MB');
+    link(url(wav,'audio/wav'),name+'.wav','Save '+name+'.wav · 57.6 MB');
     if(navigator.canShare && typeof File!=='undefined'){
-      const file=new File([wav],"QoinWave.wav",{type:"audio/wav"});
+      const file=new File([wav],name+'.wav',{type:"audio/wav"});
       if(navigator.canShare({files:[file]})){
         const share=document.createElement("button");share.textContent="Share WAV…";
         share.onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')info(e.message)}};
@@ -77,7 +100,10 @@ $('weave').onclick=()=>{
     info("Track ready. Your WAV includes the test ID and height. Share only public data.");
   }catch(e){info(e.message)}
 };
-reset();
+$('handle').oninput=()=>{reset();updateName()};
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#name=')){reset();fromWallet()}});
+reset();fromWallet();
+
 function publicTrack(value){
   const m=/^https:\/\/(?:www\.)?soundcloud\.com\/([a-z0-9_-]+)\/([a-z0-9_-]+)\/?$/i.exec(value.trim());
   if(!m||/^(sets|discover|upload|you|search|settings|stream|pages|stations|charts)$/i.test(m[1])||/^s-/i.test(m[2]))
