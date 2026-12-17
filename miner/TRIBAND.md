@@ -1,4 +1,4 @@
-# QoinWaver Tri-Band — proposal, not activated consensus
+# QoinWeaver Tri-Band — proposal, not activated consensus
 
 All hardware profiles run the same consensus PoW candidate (RandomWOW) and
 submit ordinary independently verifiable hashes. Audio is optional metadata,
