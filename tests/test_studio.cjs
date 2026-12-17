@@ -8,3 +8,9 @@ const label=Function(code.slice(code.indexOf('function profileName'),code.indexO
 assert.equal(label('VoluntaryistJ.Qoin.Me'),'voluntaryistj.qoin.me');
 assert.equal(label('voluntaryistj'),'voluntaryistj.qoin.me');
 for(const s of ['../x','foo.key','-x','x-','a'.repeat(33),'.qoin.me','x.y'])assert.throws(()=>label(s));
+const identity=Function('hex',code.slice(code.indexOf('function identityBytes'),code.indexOf("$('pubfile').onchange"))+';return identityBytes')(b=>Buffer.from(b).toString('hex'));
+for(const bad of ['-----BEGIN PRIVATE KEY-----\nYQ==\n-----END PRIVATE KEY-----','-----BEGIN PUBLIC KEY-----\nYQ==\n-----END PUBLIC KEY-----','not PEM'])assert.throws(()=>identity(bad));
+const dummy=Buffer.concat([Buffer.from('308207b2300b0609608648016503040312038207a100','hex'),Buffer.alloc(1952,9)]);
+const pem='-----BEGIN PUBLIC KEY-----\n'+dummy.toString('base64')+'\n-----END PUBLIC KEY-----';
+assert.deepEqual(Buffer.from(identity(pem)),dummy);
+if(process.argv[2]==='--check-public')assert.equal(identity(fs.readFileSync(0,'utf8')).length,1974);

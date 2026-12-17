@@ -54,3 +54,12 @@ authenticate requests, protect against CSRF, limit rate and size, verify the
 canonical WAV, and prompt separately for each upload. Default to private.
 Private tracks cannot be used with the public URL player. Publishing is a
 separate decision on SoundCloud. No tokens may enter the wallet or logs.
+
+SoundCloud public-key announcements are deliberately opt-in. The public
+descriptor pairs the chosen handle, SHA-256 of an ML-DSA-65 SPKI DER public
+key, the QLC2 recipe in hex and Base64 of the public DER. The browser accepts
+only a single public PEM with the fixed algorithm header and length. This
+checks framing only. It does not verify control, certify the profile, prove
+ownership of a block, or bind a payment address. Verify the fingerprint
+independently. Publishing the recipe reveals the ID, height and exact audio.
+Never substitute a keyring, spend key or recovery material for this descriptor.

@@ -34,6 +34,7 @@ function url(data,type){
   return result;
 }
 function reset(){
+  clearAnnouncement();
   audio.pause();
   audio.removeAttribute("src");audio.load();
   preview=null;
@@ -121,3 +122,39 @@ $('listen').onclick=()=>{
   }catch(e){$('player').replaceChildren();$('scstatus').textContent=e.message}
 };
 $('unload').onclick=()=>{$('player').replaceChildren();$('scurl').value='';$('scstatus').textContent=''};
+
+function clearAnnouncement(){
+  $('announcement').hidden=true;$('broadcast').value='';$('keymsg').textContent='';
+}
+function identityBytes(text){
+  const pem=/^-----BEGIN PUBLIC KEY-----\r?\n([a-zA-Z0-9+/=\r\n]+)\r?\n-----END PUBLIC KEY-----$/.exec(text.trim());
+  if(!pem)throw Error("Choose a PUBLIC KEY PEM. Private keys are never accepted.");
+  const body=pem[1].replace(/[\r\n]/g,'');
+  const der=Uint8Array.from(atob(body),c=>c.charCodeAt(0));
+  if(der.length!==1974||hex(der.slice(0,22))!=='308207b2300b0609608648016503040312038207a100')
+    throw Error("Only ML-DSA-65 public identity keys in SPKI format are supported.");
+  return der;
+}
+$('pubfile').onchange=clearAnnouncement;
+$('prepare').onclick=async()=>{
+  clearAnnouncement();
+  try{
+    const label=profileName($('handle').value),raw=current(),f=$('pubfile').files[0];
+    if(!label)throw Error('Set your public username in Studio first.');
+    if(!f||f.size>3500)throw Error('Select an ML-DSA-65 public key PEM.');
+    const der=identityBytes(await f.text());
+    const fingerprint=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',der)));
+    if(f!==$('pubfile').files[0]||profileName($('handle').value)!==label||hex(raw)!==hex(current()))return;
+    const key=btoa(String.fromCharCode(...der));
+    $('broadcast').value=['My.Qoin public identity v1 (unverified)',label,'ML-DSA-65 SPKI SHA-256 '+fingerprint,'QLC2 '+hex(raw),'Public key (SPKI Base64) '+key].join('\n');
+    $('announcement').hidden=false;
+    $('keymsg').textContent='Review the public fields. Copy and paste into your SoundCloud track description to publish.';
+  }catch(e){$('keymsg').textContent=e.message}
+};
+$('copy').onclick=async()=>{
+  if($('announcement').hidden)return;
+  try{
+    await navigator.clipboard.writeText($('broadcast').value);
+    $('keymsg').textContent='Copied. Nothing was posted.';
+  }catch(e){$('broadcast').select();$('keymsg').textContent='Copy the selected description manually.'}
+};
