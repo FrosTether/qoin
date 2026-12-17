@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const code=fs.readFileSync('site/studio.js','utf8');
+const track=Function(code.slice(code.indexOf('function publicTrack'),code.indexOf("$('listen').onclick"))+';return publicTrack')();
+assert.equal(track('https://soundcloud.com/a/b'),'https://soundcloud.com/a/b');
+for(const bad of ['javascript:alert(1)','https://soundcloud.com.example.org/a/b','https://soundcloud.com/a/b/s-private','https://soundcloud.com/a/b?secret_token=x','https://soundcloud.com/upload/foo']) assert.throws(()=>track(bad));
+const label=Function(code.slice(code.indexOf('function profileName'),code.indexOf('function updateName'))+';return profileName')();
+assert.equal(label('VoluntaryistJ.Qoin.Me'),'voluntaryistj.qoin.me');
+assert.equal(label('voluntaryistj'),'voluntaryistj.qoin.me');
+for(const s of ['../x','foo.key','-x','x-','a'.repeat(33),'.qoin.me','x.y'])assert.throws(()=>label(s));
+const identity=Function('hex',code.slice(code.indexOf('function identityBytes'),code.indexOf("$('pubfile').onchange"))+';return identityBytes')(b=>Buffer.from(b).toString('hex'));
+for(const bad of ['-----BEGIN PRIVATE KEY-----\nYQ==\n-----END PRIVATE KEY-----','-----BEGIN PUBLIC KEY-----\nYQ==\n-----END PUBLIC KEY-----','not PEM'])assert.throws(()=>identity(bad));
+const dummy=Buffer.concat([Buffer.from('308207b2300b0609608648016503040312038207a100','hex'),Buffer.alloc(1952,9)]);
+const pem='-----BEGIN PUBLIC KEY-----\n'+dummy.toString('base64')+'\n-----END PUBLIC KEY-----';
+assert.deepEqual(Buffer.from(identity(pem)),dummy);
+if(process.argv[2]==='--check-public')assert.equal(identity(fs.readFileSync(0,'utf8')).length,1974);
