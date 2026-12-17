@@ -1,7 +1,6 @@
 """Finux Qoin proposed monetary rules; reference implementation, not consensus."""
 ATOMIC = 10**12
-MONERO_REFERENCE = (1 << 64) - 1
-MAX_SUPPLY = MONERO_REFERENCE * 3 // 2
+MAX_SUPPLY = 33_000_000_082_419_910_000  # exact owner-specified cap, 12 decimals
 INITIAL_SUBSIDY = 13_375_000_000_000
 BLOCK_SECONDS = 300
 TAIL_SUBSIDY = 2_250_000_000_000
