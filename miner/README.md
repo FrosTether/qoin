@@ -1,8 +1,9 @@
-# QoinWaver — Finux Qoin mining engine
+# QoinWeaver — Finux Qoin mining engine
 
-QoinWaver is the selected official engine name; Qoiner remains the user-facing
-mining application. This integration is experimental, not a released native
-QOIN miner. QoinWaver #001 is the owner's Ubuntu development workstation.
+QoinWeaver is the sole official miner name, including its future GUI and CLI.
+Qoiner and QoinWaver are retired product names. WOWRig is upstream source
+attribution only. The separate offline SHA-256 laboratory is not a miner. This integration is experimental, not a released native
+QOIN miner. QoinWeaver #001 is the owner's Ubuntu development workstation.
 
 Upstream: https://github.com/duggavo/wowrig
 Pinned revision: 2033dbc1f774418e8b7c52e222d5d7f889aa51d8
@@ -13,11 +14,11 @@ binaries. This subproject is not under the ERC-20 generator commercial license.
 Source acquisition is explicit; the upstream tree is not vendored in this PR.
 
 ## Ubuntu build
-Review build-qoinwaver.sh before executing. Install dependencies:
+Review build-qoinweaver.sh before executing. Install dependencies:
     sudo apt install git build-essential cmake libuv1-dev libssl-dev libhwloc-dev python3 util-linux
-    bash miner/build-qoinwaver.sh
-    bash miner/qoinwaver.sh version
-    bash miner/qoinwaver.sh benchmark
+    bash miner/build-qoinweaver.sh
+    bash miner/qoinweaver.sh version
+    bash miner/qoinweaver.sh benchmark
 
 The wrapper only supports version and an explicit foreground, time-bounded
 single-thread RandomWOW benchmark in a separate network namespace. If the OS
