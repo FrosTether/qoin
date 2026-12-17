@@ -41,7 +41,7 @@ Zero premine and zero reserved founder allocation. Starting issuance is zero.
 Do not set a public launch timestamp or publish a release until the new native
 consensus is actually implemented and audited.
 
-QOIN cap: 27,670,116.110564327422 (12 decimals); 300-second target and bounded
+QOIN cap: 33,000,000.08241991 (12 decimals); 300-second target and bounded
 smooth emission. The cap exceeds uint64 atomic units, so checked wide integer
 accounting is required throughout the native core. No migration accounting.
 
