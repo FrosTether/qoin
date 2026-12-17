@@ -1,4 +1,6 @@
-"""QoinWaver #001: offline work and audio receipt laboratory, not a node."""
+"""Legacy Omega SHA-256 receipt laboratory; not QoinWeaver or a native miner.
+Historical receipt identifiers are intentionally unchanged for verification.
+"""
 import argparse
 import hashlib
 import hmac
@@ -67,14 +69,14 @@ def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    m = sub.add_parser("mine")
+    m = sub.add_parser("generate-test-receipt")
     m.add_argument("--directory", type=Path, default=Path.home()/".local/share/finux/qoinwaver-001")
     v = sub.add_parser("verify")
     v.add_argument("session", type=Path)
     args = parser.parse_args()
-    if args.command == "mine":
+    if args.command == "generate-test-receipt":
         session = mine(args.directory)
-        print("QoinWaver #001: VERIFIED LOCAL TEST — zero spendable QOIN")
+        print("OMEGA LAB: VERIFIED LOCAL TEST — zero spendable QOIN")
         print(session)
         print("Audio:", session / "receipt.wav")
     else:
