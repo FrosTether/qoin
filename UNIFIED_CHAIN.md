@@ -1,7 +1,7 @@
 # Finux Qoin — unified chain migration design
 
 Goal: one native ledger and one QOIN denomination, with optional public
-transfers and confidential transfers. Graysons Wallet and Qoiner are the client
+transfers and confidential transfers. Graysons Wallet and QoinWeaver are the client
 and miner starting point. Ice Lynx is the read-only chain viewer. Legacy QNR is currently a public account-based
 Frostchain, not a Monero fork. Do not claim the two networks are already merged.
 
